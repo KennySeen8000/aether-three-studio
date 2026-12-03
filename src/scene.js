@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const noise = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -42,7 +43,8 @@ float field(vec3 p){
 vec3 displace(vec3 p){ return p + normalize(p)*field(p); }
 void main(){
   vec3 p = position;
-  vec3 dp = displace(p);
+  float f = field(p);
+  vec3 dp = p + normalize(p)*f;
   vec3 t = normalize(cross(normal, vec3(0.0,1.0,0.0)) + 0.0001);
   vec3 b = normalize(cross(normal, t));
   float e = 0.01;
@@ -51,7 +53,7 @@ void main(){
   vec3 n2 = displace(normalize(p + b*e)*R);
   vec3 nrm = normalize(cross(n1 - dp, n2 - dp));
   if(dot(nrm, normal) < 0.0) nrm = -nrm;
-  vDisp = field(p);
+  vDisp = f;
   vec4 mv = modelViewMatrix*vec4(dp,1.0);
   vNormal = normalize(normalMatrix*nrm);
   vView = normalize(-mv.xyz);
@@ -97,7 +99,10 @@ const finalShader = {
 export function createScene(canvas) {
   const isMobile = window.matchMedia('(max-width: 700px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 1.75));
+  // Adaptive resolution: start at a sane cap, drop it if the GPU can't keep up
+  let dpr = Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5);
+  const MIN_DPR = isMobile ? 0.75 : 0.9;
+  renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x07070a, 1);
 
@@ -116,8 +121,11 @@ export function createScene(canvas) {
     uColA: { value: new THREE.Color('#0c0a2a') }, uColB: { value: new THREE.Color('#3a1cff') },
     uColC: { value: new THREE.Color('#d4ff00') },
   };
+  // Indexed geometry: shared vertices run the (heavy) noise shader once instead of ~6 times
+  const orbGeo = new THREE.IcosahedronGeometry(1.35, isMobile ? 40 : 64);
+  orbGeo.deleteAttribute('uv');
   const orb = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.35, isMobile ? 48 : 80),
+    mergeVertices(orbGeo, 1e-4),
     new THREE.ShaderMaterial({ vertexShader: orbVertex, fragmentShader: orbFragment, uniforms: orbUniforms })
   );
   root.add(orb);
@@ -174,6 +182,11 @@ export function createScene(canvas) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.45, 0.3);
+  if (isMobile) {
+    // Bloom is a blur anyway: compute it at half resolution on phones
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w, h) => setSize(Math.round(w / 2), Math.round(h / 2));
+  }
   composer.addPass(bloom);
   const finalPass = new ShaderPass(finalShader);
   composer.addPass(finalPass);
@@ -199,23 +212,41 @@ export function createScene(canvas) {
     mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   });
 
-  const clock = new THREE.Clock();
   let velocity = 0;
   const setVelocity = (v) => { velocity = v; };
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    renderer.setSize(w, h); composer.setSize(w, h); bloom.resolution.set(w, h);
+    renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr);
+    renderer.setSize(w, h); composer.setSize(w, h);
+    pUniforms.uPixel.value = dpr;
   }
   window.addEventListener('resize', resize);
 
   const tmp = new THREE.Vector3();
-  function render() {
-    const t = clock.getElapsedTime();
-    mouseSmooth.lerp(mouse, 0.06);
-    for (const k of NUM) cur[k] += (state[k] - cur[k]) * 0.06;
-    cur.colA.lerp(state.colA, 0.06); cur.colB.lerp(state.colB, 0.06); cur.colC.lerp(state.colC, 0.06);
+  const tmp2 = new THREE.Vector3();
+  let frames = 0, slowAcc = 0, lastT = 0;
+  // Frame-rate independent easing (same feel at 60, 90 or 120 Hz)
+  const ease = (base, dt) => 1 - Math.pow(1 - base, dt * 60);
+
+  // t = seconds, called from gsap.ticker (one shared rAF for GSAP, Lenis and WebGL)
+  function render(t) {
+    const dt = Math.min(t - lastT || 1 / 60, 0.1);
+    lastT = t;
+    if (document.hidden) return;
+
+    // Adaptive quality: sample 90 frames; if average < ~45 fps, lower resolution
+    frames++; slowAcc += dt;
+    if (frames === 90) {
+      if (slowAcc / frames > 1 / 45 && dpr > MIN_DPR) { dpr = Math.max(MIN_DPR, dpr - 0.25); resize(); }
+      frames = 0; slowAcc = 0;
+    }
+
+    const k06 = ease(0.06, dt);
+    mouseSmooth.lerp(mouse, k06);
+    for (const k of NUM) cur[k] += (state[k] - cur[k]) * k06;
+    cur.colA.lerp(state.colA, k06); cur.colB.lerp(state.colB, k06); cur.colC.lerp(state.colC, k06);
 
     // Orb transform
     const s = cur.scale * state.intro;
@@ -233,10 +264,10 @@ export function createScene(canvas) {
     raycaster.setFromCamera(mouseSmooth, camera);
     hitSphere.center.copy(root.position); hitSphere.radius = 1.5 * Math.max(s, 0.01);
     const hit = raycaster.ray.intersectSphere(hitSphere, tmp);
-    hover += ((hit ? 1 : 0) - hover) * 0.05;
+    hover += ((hit ? 1 : 0) - hover) * ease(0.05, dt);
     if (hit) {
-      const local = orb.worldToLocal(tmp.clone()).normalize();
-      orbUniforms.uMouse.value.lerp(local, 0.15);
+      const local = orb.worldToLocal(tmp2.copy(tmp)).normalize();
+      orbUniforms.uMouse.value.lerp(local, ease(0.15, dt));
     }
     orbUniforms.uMouseForce.value = hover;
 
@@ -249,7 +280,7 @@ export function createScene(canvas) {
     orbUniforms.uColC.value.copy(cur.colC);
 
     pUniforms.uTime.value = t;
-    pUniforms.uWarp.value += (Math.min(Math.abs(velocity) * 0.04, 3) + cur.warp - pUniforms.uWarp.value) * 0.08;
+    pUniforms.uWarp.value += (Math.min(Math.abs(velocity) * 0.04, 3) + cur.warp - pUniforms.uWarp.value) * ease(0.08, dt);
     particles.rotation.y = t * 0.015 + mouseSmooth.x * 0.08;
     particles.rotation.x = mouseSmooth.y * 0.05;
 
@@ -258,11 +289,10 @@ export function createScene(canvas) {
     camera.lookAt(0, 0, 0);
 
     bloom.strength = cur.bloom + hover * 0.25;
-    finalPass.uniforms.uAberration.value += (Math.min(Math.abs(velocity) * 0.0006, 0.02) - finalPass.uniforms.uAberration.value) * 0.1;
+    finalPass.uniforms.uAberration.value += (Math.min(Math.abs(velocity) * 0.0006, 0.02) - finalPass.uniforms.uAberration.value) * ease(0.1, dt);
 
     composer.render();
-    requestAnimationFrame(render);
   }
 
-  return { state, start: render, setVelocity, isMobile };
+  return { state, render, setVelocity, isMobile };
 }

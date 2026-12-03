@@ -24,13 +24,12 @@ document.querySelectorAll('[data-wa]').forEach((a) => {
 const scene = createScene(document.getElementById('webgl'));
 const S = scene.state;
 const mob = scene.isMobile;
-scene.start();
 
 /* ---------- Smooth scroll ---------- */
 const lenis = new Lenis({ duration: 1.25, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: !reduced });
 lenis.stop();
 lenis.on('scroll', (e) => { ScrollTrigger.update(); scene.setVelocity(e.velocity); });
-gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.add((t) => { lenis.raf(t * 1000); scene.render(t); });
 gsap.ticker.lagSmoothing(0);
 
 function scrollToHash(id) {
@@ -240,10 +239,13 @@ function initScroll() {
   // Marquee driven by scroll velocity
   const mq = gsap.to('.marquee__track', { xPercent: -50, duration: mob ? 16 : 22, ease: 'none', repeat: -1 });
   let dir = 1;
+  // quickTo reuses one tween instead of creating two new tweens on every scroll event
+  const mqSpeed = gsap.quickTo(mq, 'timeScale', { duration: 0.3 });
+  const mqSkew = gsap.quickTo('.marquee__track', 'skewX', { duration: 0.4 });
   lenis.on('scroll', ({ velocity }) => {
     if (velocity !== 0) dir = velocity > 0 ? 1 : -1;
-    gsap.to(mq, { timeScale: dir * (1 + Math.min(Math.abs(velocity) * 0.3, 6)), duration: 0.3, overwrite: true });
-    gsap.to('.marquee__track', { skewX: gsap.utils.clamp(-12, 12, -velocity * 0.4), duration: 0.4, overwrite: 'auto' });
+    mqSpeed(dir * (1 + Math.min(Math.abs(velocity) * 0.3, 6)));
+    mqSkew(gsap.utils.clamp(-12, 12, -velocity * 0.4));
   });
 
   // Manifesto words light up
