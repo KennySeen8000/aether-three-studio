@@ -31,7 +31,8 @@ img { display: block; max-width: 100%; }
   body, a, button { cursor: none; }
 }
 
-#webgl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* lvh = viewport with the browser toolbar hidden, so no gap appears when it hides while scrolling */
+#webgl { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
 
 .grain {
   position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .07;

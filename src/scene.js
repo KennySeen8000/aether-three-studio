@@ -103,12 +103,13 @@ export function createScene(canvas) {
   let dpr = Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5);
   const MIN_DPR = isMobile ? 0.75 : 0.9;
   renderer.setPixelRatio(dpr);
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const size = () => [canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight];
+  renderer.setSize(...size(), false);
   renderer.setClearColor(0x07070a, 1);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x07070a, 0.06);
-  const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(35, size()[0] / size()[1], 0.1, 100);
   camera.position.set(0, 0, 7);
 
   const root = new THREE.Group();
@@ -181,7 +182,7 @@ export function createScene(canvas) {
   // POSTPROCESSING
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.45, 0.3);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(...size()), 0.55, 0.45, 0.3);
   if (isMobile) {
     // Bloom is a blur anyway: compute it at half resolution on phones
     const setSize = bloom.setSize.bind(bloom);
@@ -216,13 +217,14 @@ export function createScene(canvas) {
   const setVelocity = (v) => { velocity = v; };
 
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const [w, h] = size();
     camera.aspect = w / h; camera.updateProjectionMatrix();
     renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr);
-    renderer.setSize(w, h); composer.setSize(w, h);
+    renderer.setSize(w, h, false); composer.setSize(w, h);
     pUniforms.uPixel.value = dpr;
   }
-  window.addEventListener('resize', resize);
+  // Observe the canvas itself (catches scrollbars, rotation and toolbar changes)
+  new ResizeObserver(resize).observe(canvas);
 
   const tmp = new THREE.Vector3();
   const tmp2 = new THREE.Vector3();
@@ -249,8 +251,11 @@ export function createScene(canvas) {
     cur.colA.lerp(state.colA, k06); cur.colB.lerp(state.colB, k06); cur.colC.lerp(state.colC, k06);
 
     // Orb transform
-    const s = cur.scale * state.intro;
-    root.position.set(cur.x + mouseSmooth.x * 0.15, cur.y + mouseSmooth.y * 0.1, cur.z);
+    const sFit = isMobile ? 1 : Math.max(0.6, Math.min(1, camera.aspect / 1.2));
+    const s = cur.scale * sFit * state.intro;
+    // Portrait tablets: pull the orb toward the center so it isn't cut off
+    const xFit = isMobile ? 1 : Math.min(1, camera.aspect / 1.5);
+    root.position.set(cur.x * xFit + mouseSmooth.x * 0.15, cur.y + mouseSmooth.y * 0.1, cur.z);
     root.scale.setScalar(Math.max(s, 0.0001));
     orb.rotation.y = t * 0.05 + cur.rotY + mouseSmooth.x * 0.4;
     orb.rotation.x = -mouseSmooth.y * 0.3;
