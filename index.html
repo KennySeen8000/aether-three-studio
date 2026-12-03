@@ -30,16 +30,23 @@
   <canvas id="webgl"></canvas>
   <div class="grain"></div>
 
+  <div class="nav-progress"><i></i></div>
   <header class="nav">
-    <a href="#top" class="nav__logo" data-magnetic>ÆTHER</a>
-    <nav class="nav__links">
-      <a href="#manifesto" data-magnetic>Nosotros</a>
-      <a href="#work" data-magnetic>Servicios</a>
-      <a href="#process" data-magnetic>Proceso</a>
-      <a href="#contact" data-magnetic>Contacto</a>
-    </nav>
-    <div class="nav__time"><span class="dot"></span><span id="clock">--:--</span> CHILE</div>
-    <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <div class="nav__bar">
+      <a href="#top" class="nav__logo" data-magnetic><span class="nav__mark"></span><span class="roll">ÆTHER</span></a>
+      <nav class="nav__links">
+        <span class="nav__indicator"></span>
+        <a href="#manifesto" data-section="manifesto"><span class="roll">Nosotros</span></a>
+        <a href="#work" data-section="work"><span class="roll">Servicios</span></a>
+        <a href="#process" data-section="process"><span class="roll">Proceso</span></a>
+        <a href="#contact" data-section="contact"><span class="roll">Contacto</span></a>
+      </nav>
+      <div class="nav__right">
+        <div class="nav__time"><span class="dot"></span><span id="clock">--:--</span> CHILE</div>
+        <a class="nav__cta" data-wa href="#" data-magnetic><span class="roll">Cotizar</span><i>↗</i></a>
+        <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
   </header>
 
   <!-- Menú móvil -->
