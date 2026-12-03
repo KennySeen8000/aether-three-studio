@@ -95,9 +95,9 @@ const finalShader = {
 };
 
 export function createScene(canvas) {
-  const isMobile = window.matchMedia('(max-width: 800px)').matches;
+  const isMobile = window.matchMedia('(max-width: 700px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 1.75));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x07070a, 1);
 

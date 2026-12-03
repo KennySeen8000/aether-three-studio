@@ -2,9 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ÆTHER — Estudio de experiencias inmersivas</title>
-  <meta name="description" content="ÆTHER es un estudio ficticio de diseño y tecnología que crea experiencias digitales inmersivas en 3D." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ÆTHER — Páginas web y sistemas a medida</title>
+  <meta name="description" content="Diseñamos y desarrollamos páginas web, tiendas online, sistemas a medida y experiencias 3D. Cotiza por WhatsApp." />
+  <meta name="theme-color" content="#07070a" />
+  <meta property="og:title" content="ÆTHER — Páginas web y sistemas a medida" />
+  <meta property="og:description" content="Webs, tiendas online, sistemas a medida y experiencias 3D. Hablemos por WhatsApp." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23d4ff00'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -15,10 +20,10 @@
   <div class="loader">
     <div class="loader__count"><span>0</span>%</div>
     <div class="loader__bar"><i></i></div>
-    <div class="loader__label">Inicializando el campo</div>
+    <div class="loader__label">Cargando experiencia</div>
   </div>
 
-  <!-- Cursor -->
+  <!-- Cursor (solo escritorio) -->
   <div class="cursor"><span class="cursor__label"></span></div>
   <div class="cursor-dot"></div>
 
@@ -28,26 +33,50 @@
   <header class="nav">
     <a href="#top" class="nav__logo" data-magnetic>ÆTHER</a>
     <nav class="nav__links">
-      <a href="#manifesto" data-magnetic>Manifiesto</a>
-      <a href="#work" data-magnetic>Proyectos</a>
-      <a href="#stats" data-magnetic>Estudio</a>
+      <a href="#manifesto" data-magnetic>Nosotros</a>
+      <a href="#work" data-magnetic>Servicios</a>
+      <a href="#process" data-magnetic>Proceso</a>
       <a href="#contact" data-magnetic>Contacto</a>
     </nav>
-    <div class="nav__time"><span class="dot"></span><span id="clock">--:--</span> LOCAL</div>
+    <div class="nav__time"><span class="dot"></span><span id="clock">--:--</span> CHILE</div>
+    <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
   </header>
+
+  <!-- Menú móvil -->
+  <div class="menu" aria-hidden="true">
+    <nav class="menu__links">
+      <a href="#manifesto"><span>Nosotros</span></a>
+      <a href="#work"><span>Servicios</span></a>
+      <a href="#process"><span>Proceso</span></a>
+      <a href="#contact"><span>Contacto</span></a>
+    </nav>
+    <a class="btn btn--accent menu__cta" data-wa href="#">Cotizar por WhatsApp</a>
+  </div>
+
+  <!-- WhatsApp flotante -->
+  <a class="wa-float" data-wa href="#" aria-label="Escríbenos por WhatsApp" data-cursor="Chat">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.3 16 5.3S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.3c.2.2 2.3 3.6 5.7 4.9 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>
+  </a>
 
   <main id="smooth">
     <!-- HERO -->
     <section class="hero" id="top">
       <div class="hero__meta">
-        <span>(01)</span><span>Estudio de experiencias inmersivas</span><span>Est. 2026</span>
+        <span>(01)</span><span>Desarrollo web &amp; software</span><span class="hide-sm">Chile</span>
       </div>
       <h1 class="hero__title">
-        <span class="line"><span class="split">Diseñamos</span></span>
-        <span class="line line--indent"><span class="split outline">lo intangible</span></span>
+        <span class="line"><span class="split">Creamos</span></span>
+        <span class="line line--indent"><span class="split outline">webs y</span></span>
+        <span class="line"><span class="split">sistemas</span></span>
       </h1>
       <div class="hero__bottom">
-        <p class="hero__lead reveal">Esculpimos luz, materia y movimiento en tiempo real para marcas que quieren dejar una huella.</p>
+        <div class="hero__copy">
+          <p class="hero__lead reveal">Diseñamos y desarrollamos páginas web, tiendas online y sistemas a medida que hacen crecer tu negocio.</p>
+          <div class="hero__ctas reveal">
+            <a class="btn btn--accent" data-wa href="#" data-magnetic>Cotizar por WhatsApp</a>
+            <a class="btn btn--ghost" href="#work" data-magnetic>Ver servicios</a>
+          </div>
+        </div>
         <div class="scroll-hint"><span>Scroll</span><i></i></div>
       </div>
     </section>
@@ -55,73 +84,78 @@
     <!-- MARQUEE -->
     <section class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>WebGL ✦ Shaders ✦ Motion ✦ Real-time 3D ✦ Creative Code ✦ </span>
-        <span>WebGL ✦ Shaders ✦ Motion ✦ Real-time 3D ✦ Creative Code ✦ </span>
+        <span>Páginas web ✦ Sistemas a medida ✦ Tiendas online ✦ Experiencias 3D ✦ Automatización ✦ </span>
+        <span>Páginas web ✦ Sistemas a medida ✦ Tiendas online ✦ Experiencias 3D ✦ Automatización ✦ </span>
       </div>
     </section>
 
     <!-- MANIFESTO -->
     <section class="manifesto" id="manifesto">
-      <div class="label">(02) — Manifiesto</div>
+      <div class="label">(02) — Lo que creemos</div>
       <p class="manifesto__text words">
-        Creemos que la web puede sentirse. Que una interfaz puede respirar, reaccionar y sorprender. Cada píxel que construimos es una decisión entre la física y la poesía.
+        Tu negocio merece más que una página. Merece una experiencia que la gente recuerde y un sistema que trabaje por ti, día y noche.
       </p>
     </section>
 
-    <!-- WORK (horizontal) -->
+    <!-- SERVICES (horizontal en escritorio, vertical en celular) -->
     <section class="work" id="work">
       <div class="work__pin">
         <div class="work__head">
-          <div class="label">(03) — Proyectos seleccionados</div>
+          <div class="label">(03) — Servicios</div>
           <div class="work__progress"><i></i></div>
         </div>
         <div class="work__track">
-          <article class="card" data-cursor="Ver" style="--c1:#ff4d00;--c2:#ffb800">
-            <div class="card__visual"><div class="card__orb"></div><span class="card__num">01</span></div>
-            <div class="card__info"><h3>Solaris</h3><p>Instalación generativa · 2026</p></div>
-          </article>
-          <article class="card" data-cursor="Ver" style="--c1:#3a1cff;--c2:#00e0ff">
-            <div class="card__visual"><div class="card__orb"></div><span class="card__num">02</span></div>
-            <div class="card__info"><h3>Deepfield</h3><p>Experiencia WebGL · 2026</p></div>
-          </article>
-          <article class="card" data-cursor="Ver" style="--c1:#d4ff00;--c2:#00ff95">
-            <div class="card__visual"><div class="card__orb"></div><span class="card__num">03</span></div>
-            <div class="card__info"><h3>Kinetic</h3><p>Identidad en movimiento · 2025</p></div>
-          </article>
-          <article class="card" data-cursor="Ver" style="--c1:#ff007a;--c2:#7a00ff">
-            <div class="card__visual"><div class="card__orb"></div><span class="card__num">04</span></div>
-            <div class="card__info"><h3>Halo</h3><p>Producto en 3D · 2025</p></div>
-          </article>
-          <article class="card" data-cursor="Ver" style="--c1:#ffffff;--c2:#7d7d7d">
-            <div class="card__visual"><div class="card__orb"></div><span class="card__num">05</span></div>
-            <div class="card__info"><h3>Monolith</h3><p>Dirección de arte · 2024</p></div>
-          </article>
+          <a class="card" data-wa data-service="una página web" href="#" data-cursor="Cotizar" style="--c1:#ff4d00;--c2:#ffb800">
+            <div class="card__visual"><img class="card__img" src="/img/s1.webp" alt="Ventanas de navegador de cristal con luz naranja" width="720" height="900" loading="lazy" decoding="async" /><span class="card__num">01</span><span class="card__tag">Web</span></div>
+            <div class="card__info"><h3>Páginas web</h3><p>Sitios corporativos y landing pages rápidas, modernas y listas para aparecer en Google.</p></div>
+          </a>
+          <a class="card" data-wa data-service="un sistema a medida" href="#" data-cursor="Cotizar" style="--c1:#3a1cff;--c2:#00e0ff">
+            <div class="card__visual"><img class="card__img" src="/img/s2.webp" alt="Cubos modulares conectados en azul y cian" width="720" height="900" loading="lazy" decoding="async" /><span class="card__num">02</span><span class="card__tag">Software</span></div>
+            <div class="card__info"><h3>Sistemas a medida</h3><p>Inventarios, reservas, paneles de gestión y plataformas internas hechas para tu forma de trabajar.</p></div>
+          </a>
+          <a class="card" data-wa data-service="una tienda online" href="#" data-cursor="Cotizar" style="--c1:#d4ff00;--c2:#00ff95">
+            <div class="card__visual"><img class="card__img" src="/img/s3.webp" alt="Bolsa de compras de cristal verde lima" width="720" height="900" loading="lazy" decoding="async" /><span class="card__num">03</span><span class="card__tag">E-commerce</span></div>
+            <div class="card__info"><h3>Tiendas online</h3><p>Vende 24/7 con catálogo, pagos en línea, control de stock y despachos.</p></div>
+          </a>
+          <a class="card" data-wa data-service="una experiencia 3D" href="#" data-cursor="Cotizar" style="--c1:#ff007a;--c2:#7a00ff">
+            <div class="card__visual"><img class="card__img" src="/img/s4.webp" alt="Escultura líquida cromada magenta y violeta" width="720" height="900" loading="lazy" decoding="async" /><span class="card__num">04</span><span class="card__tag">3D</span></div>
+            <div class="card__info"><h3>Experiencias 3D</h3><p>Webs inmersivas como esta, con animaciones en tiempo real que hacen destacar tu marca.</p></div>
+          </a>
+          <a class="card" data-wa data-service="automatización" href="#" data-cursor="Cotizar" style="--c1:#ffffff;--c2:#7d7d7d">
+            <div class="card__visual"><img class="card__img" src="/img/s5.webp" alt="Engranajes cromados conectados por una red" width="720" height="900" loading="lazy" decoding="async" /><span class="card__num">05</span><span class="card__tag">IA</span></div>
+            <div class="card__info"><h3>Automatización</h3><p>Integraciones, chatbots y flujos automáticos que te ahorran horas de trabajo.</p></div>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- STATS -->
-    <section class="stats" id="stats">
-      <div class="label">(04) — En números</div>
-      <div class="stats__grid">
-        <div class="stat"><span class="stat__num" data-count="148">0</span><span class="stat__txt">Proyectos lanzados</span></div>
-        <div class="stat"><span class="stat__num" data-count="32">0</span><span class="stat__txt">Premios internacionales</span></div>
-        <div class="stat"><span class="stat__num" data-count="60">0</span><span class="stat__txt">FPS, siempre</span></div>
-        <div class="stat"><span class="stat__num" data-count="12">0</span><span class="stat__txt">Países</span></div>
-      </div>
-      <h2 class="stats__claim"><span class="line"><span class="split">Rendimiento</span></span><span class="line"><span class="split outline">sin concesiones</span></span></h2>
+    <!-- PROCESS -->
+    <section class="process" id="process">
+      <div class="label">(04) — Cómo trabajamos</div>
+      <ol class="steps">
+        <li class="step"><span class="step__num">01</span><h3>Conversamos</h3><p>Entendemos tu negocio, tus clientes y lo que necesitas lograr.</p></li>
+        <li class="step"><span class="step__num">02</span><h3>Diseñamos</h3><p>Te mostramos una propuesta visual antes de escribir una línea de código.</p></li>
+        <li class="step"><span class="step__num">03</span><h3>Desarrollamos</h3><p>Código moderno, rápido y adaptado a celulares, tablets y computadores.</p></li>
+        <li class="step"><span class="step__num">04</span><h3>Lanzamos</h3><p>Publicamos tu proyecto y te acompañamos después del lanzamiento.</p></li>
+      </ol>
+      <h2 class="process__claim"><span class="line"><span class="split">Hecho a</span></span><span class="line"><span class="split outline">tu medida</span></span></h2>
     </section>
 
     <!-- CONTACT -->
     <section class="contact" id="contact">
       <div class="label">(05) — Hablemos</div>
-      <a href="mailto:hola@aether.studio" class="contact__big" data-cursor="Escribir">
+      <a data-wa href="#" class="contact__big" data-cursor="Escribir">
         <span class="line"><span class="split">¿Creamos</span></span>
-        <span class="line"><span class="split">algo juntos?</span></span>
+        <span class="line"><span class="split">algo</span></span>
+        <span class="line"><span class="split">juntos?</span></span>
       </a>
+      <div class="contact__row">
+        <a class="btn btn--accent btn--lg" data-wa href="#" data-magnetic>WhatsApp</a>
+        <a class="btn btn--ghost btn--lg" href="tel:+56940539313" data-magnetic>Llamar</a>
+        <a class="contact__phone" href="tel:+56940539313">+56 9 4053 9313</a>
+      </div>
       <footer class="footer">
-        <span>© 2026 ÆTHER Studio — proyecto demo</span>
-        <div class="footer__links"><a href="#" data-magnetic>Instagram</a><a href="#" data-magnetic>Behance</a><a href="#" data-magnetic>LinkedIn</a></div>
+        <span>© 2026 ÆTHER — Páginas web &amp; sistemas</span>
         <a href="#top" class="to-top" data-magnetic>Volver arriba ↑</a>
       </footer>
     </section>
