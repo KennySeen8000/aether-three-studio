@@ -205,16 +205,16 @@ fontsReady.then(() => { fitText(); loaderTl.play(); initScroll(); });
 const col = (hex) => { const c = new (S.colA.constructor)(hex); return { r: c.r, g: c.g, b: c.b }; };
 // Orb keyframes per section (desktop / phone)
 const K = {
-  hero:     mob ? { x: 0, y: 1.15, z: 0, scale: 0.62, amp: 0.22, freq: 1.1, speed: 0.25, rotY: 0, ringsOpacity: 0.2, bloom: 0.55, warp: 0 }
-                : { x: 1.6, y: 0, z: 0, scale: 1, amp: 0.22, freq: 1.1, speed: 0.25, rotY: 0, ringsOpacity: 0.25, bloom: 0.55, warp: 0 },
-  manifesto: mob ? { x: 0.5, y: -1.35, z: 0, scale: 0.45, amp: 0.42, freq: 1.7, speed: 0.4, rotY: 2, ringsOpacity: 0.2, bloom: 0.7, warp: 0 }
-                 : { x: 1.9, y: -0.1, z: 0, scale: 1.15, amp: 0.42, freq: 1.7, speed: 0.4, rotY: 2, ringsOpacity: 0.25, bloom: 0.75, warp: 0 },
-  work:     mob ? { x: 0, y: 0, z: -3, scale: 0.7, amp: 0.18, freq: 0.9, speed: 0.2, rotY: 4, ringsOpacity: 0.06, bloom: 0.4, warp: 1 }
-                : { x: 0, y: 0.2, z: -3, scale: 1.5, amp: 0.18, freq: 0.9, speed: 0.2, rotY: 4, ringsOpacity: 0.08, bloom: 0.45, warp: 1 },
-  process:  mob ? { x: 0.95, y: 1.1, z: 0, scale: 0.4, amp: 0.3, freq: 2.4, speed: 0.6, rotY: 6, ringsOpacity: 0.25, bloom: 0.65, warp: 0 }
-                : { x: -1.9, y: 0, z: 0, scale: 0.95, amp: 0.3, freq: 2.4, speed: 0.6, rotY: 6, ringsOpacity: 0.3, bloom: 0.7, warp: 0 },
-  contact:  mob ? { x: 0, y: 1.2, z: -1, scale: 0.75, amp: 0.55, freq: 1.2, speed: 0.35, rotY: 8, ringsOpacity: 0.12, bloom: 0.85, warp: 0 }
-                : { x: 0, y: -0.3, z: -1.5, scale: 1.8, amp: 0.55, freq: 1.2, speed: 0.35, rotY: 8, ringsOpacity: 0.15, bloom: 0.9, warp: 0 },
+  hero:     mob ? { x: 0, y: 1.15, z: 0, scale: 0.62, amp: 0.22, freq: 1.1, speed: 0.125, rotY: 0, ringsOpacity: 0.2, bloom: 0.55, warp: 0 }
+                : { x: 1.6, y: 0, z: 0, scale: 1, amp: 0.22, freq: 1.1, speed: 0.125, rotY: 0, ringsOpacity: 0.25, bloom: 0.55, warp: 0 },
+  manifesto: mob ? { x: 0.5, y: -1.35, z: 0, scale: 0.45, amp: 0.32, freq: 1.6, speed: 0.2, rotY: 1, ringsOpacity: 0.2, bloom: 0.7, warp: 0 }
+                 : { x: 1.9, y: -0.1, z: 0, scale: 1.15, amp: 0.32, freq: 1.6, speed: 0.2, rotY: 1, ringsOpacity: 0.25, bloom: 0.75, warp: 0 },
+  work:     mob ? { x: 0, y: 0, z: -3, scale: 0.7, amp: 0.18, freq: 0.9, speed: 0.1, rotY: 2, ringsOpacity: 0.06, bloom: 0.4, warp: 0.4 }
+                : { x: 0, y: 0.2, z: -3, scale: 1.3, amp: 0.18, freq: 0.9, speed: 0.1, rotY: 2, ringsOpacity: 0.08, bloom: 0.45, warp: 0.4 },
+  process:  mob ? { x: 0.95, y: 1.1, z: 0, scale: 0.4, amp: 0.3, freq: 1.6, speed: 0.3, rotY: 3, ringsOpacity: 0.25, bloom: 0.65, warp: 0 }
+                : { x: -1.9, y: 0, z: 0, scale: 0.95, amp: 0.3, freq: 1.6, speed: 0.3, rotY: 3, ringsOpacity: 0.3, bloom: 0.7, warp: 0 },
+  contact:  mob ? { x: 0, y: 1.2, z: -1, scale: 0.75, amp: 0.32, freq: 1.2, speed: 0.175, rotY: 4, ringsOpacity: 0.12, bloom: 0.85, warp: 0 }
+                : { x: 0, y: -0.3, z: -1.5, scale: 1.4, amp: 0.32, freq: 1.2, speed: 0.175, rotY: 4, ringsOpacity: 0.15, bloom: 0.9, warp: 0 },
 };
 const PAL = {
   hero: ['#0c0a2a', '#3a1cff', '#d4ff00'], manifesto: ['#1a0500', '#ff4d00', '#ffb800'],
@@ -244,8 +244,8 @@ function initScroll() {
   const mqSkew = gsap.quickTo('.marquee__track', 'skewX', { duration: 0.4 });
   lenis.on('scroll', ({ velocity }) => {
     if (velocity !== 0) dir = velocity > 0 ? 1 : -1;
-    mqSpeed(dir * (1 + Math.min(Math.abs(velocity) * 0.3, 6)));
-    mqSkew(gsap.utils.clamp(-12, 12, -velocity * 0.4));
+    mqSpeed(dir * (1 + Math.min(Math.abs(velocity) * 0.1, 2)));
+    mqSkew(gsap.utils.clamp(-5, 5, -velocity * 0.15));
   });
 
   // Manifesto words light up

@@ -35,8 +35,8 @@ uniform vec3 uMouse; uniform float uMouseForce;
 varying vec3 vNormal; varying vec3 vView; varying float vDisp; varying vec3 vPos;
 ${noise}
 float field(vec3 p){
-  float n = snoise(p*uFreq + uTime*uSpeed);
-  n += 0.5*snoise(p*uFreq*2.1 - uTime*uSpeed*1.3);
+  float n = snoise(p*uFreq + uTime);
+  n += 0.5*snoise(p*uFreq*2.1 - uTime*1.3);
   float m = smoothstep(1.1, 0.0, distance(normalize(p), uMouse)) * uMouseForce;
   return n*uAmp + m*0.35;
 }
@@ -194,7 +194,7 @@ export function createScene(canvas) {
 
   // Scroll-driven state (animated by GSAP in main.js)
   const state = {
-    x: isMobile ? 0 : 1.6, y: isMobile ? 0.6 : 0, z: 0, scale: 1, amp: 0.22, freq: 1.1, speed: 0.25,
+    x: isMobile ? 0 : 1.6, y: isMobile ? 0.6 : 0, z: 0, scale: 1, amp: 0.22, freq: 1.1, speed: 0.125,
     rotY: 0, ringsOpacity: 0.25, bloom: 0.55, warp: 0, intro: 0,
     colA: new THREE.Color('#0c0a2a'), colB: new THREE.Color('#3a1cff'), colC: new THREE.Color('#d4ff00'),
   };
@@ -226,7 +226,7 @@ export function createScene(canvas) {
 
   const tmp = new THREE.Vector3();
   const tmp2 = new THREE.Vector3();
-  let frames = 0, slowAcc = 0, lastT = 0;
+  let frames = 0, slowAcc = 0, lastT = 0, phase = 0;
   // Frame-rate independent easing (same feel at 60, 90 or 120 Hz)
   const ease = (base, dt) => 1 - Math.pow(1 - base, dt * 60);
 
@@ -243,7 +243,7 @@ export function createScene(canvas) {
       frames = 0; slowAcc = 0;
     }
 
-    const k06 = ease(0.06, dt);
+    const k06 = ease(0.035, dt); // slower, calmer transitions between sections
     mouseSmooth.lerp(mouse, k06);
     for (const k of NUM) cur[k] += (state[k] - cur[k]) * k06;
     cur.colA.lerp(state.colA, k06); cur.colB.lerp(state.colB, k06); cur.colC.lerp(state.colC, k06);
@@ -252,7 +252,7 @@ export function createScene(canvas) {
     const s = cur.scale * state.intro;
     root.position.set(cur.x + mouseSmooth.x * 0.15, cur.y + mouseSmooth.y * 0.1, cur.z);
     root.scale.setScalar(Math.max(s, 0.0001));
-    orb.rotation.y = t * 0.08 + cur.rotY + mouseSmooth.x * 0.4;
+    orb.rotation.y = t * 0.05 + cur.rotY + mouseSmooth.x * 0.4;
     orb.rotation.x = -mouseSmooth.y * 0.3;
     rings.rotation.z = t * 0.05;
     rings.rotation.x = mouseSmooth.y * 0.25;
@@ -271,8 +271,9 @@ export function createScene(canvas) {
     }
     orbUniforms.uMouseForce.value = hover;
 
-    orbUniforms.uTime.value = t;
-    orbUniforms.uAmp.value = cur.amp + Math.min(Math.abs(velocity) * 0.004, 0.25);
+    phase += cur.speed * dt;
+    orbUniforms.uTime.value = phase;
+    orbUniforms.uAmp.value = cur.amp + Math.min(Math.abs(velocity) * 0.001, 0.06);
     orbUniforms.uFreq.value = cur.freq;
     orbUniforms.uSpeed.value = cur.speed;
     orbUniforms.uColA.value.copy(cur.colA);
@@ -280,7 +281,7 @@ export function createScene(canvas) {
     orbUniforms.uColC.value.copy(cur.colC);
 
     pUniforms.uTime.value = t;
-    pUniforms.uWarp.value += (Math.min(Math.abs(velocity) * 0.04, 3) + cur.warp - pUniforms.uWarp.value) * ease(0.08, dt);
+    pUniforms.uWarp.value += (Math.min(Math.abs(velocity) * 0.008, 0.5) + cur.warp - pUniforms.uWarp.value) * ease(0.04, dt);
     particles.rotation.y = t * 0.015 + mouseSmooth.x * 0.08;
     particles.rotation.x = mouseSmooth.y * 0.05;
 
@@ -289,7 +290,7 @@ export function createScene(canvas) {
     camera.lookAt(0, 0, 0);
 
     bloom.strength = cur.bloom + hover * 0.25;
-    finalPass.uniforms.uAberration.value += (Math.min(Math.abs(velocity) * 0.0006, 0.02) - finalPass.uniforms.uAberration.value) * ease(0.1, dt);
+    finalPass.uniforms.uAberration.value += (Math.min(Math.abs(velocity) * 0.0002, 0.006) - finalPass.uniforms.uAberration.value) * ease(0.1, dt);
 
     composer.render();
   }
